@@ -23,7 +23,7 @@ function App() {
     try {
       setError("");
       const res = await axios.get(
-        `http://localhost:5000/api/user/${username}`
+        `http://https://github-analytics-jb3h.onrender.com/api/user/${username}`
       );
       setData(res.data);
     } catch {
