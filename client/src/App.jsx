@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import axios from "axios";
 import html2pdf from "html2pdf.js";
+import GitHubCalendar from "react-github-calendar";
 import { Pie } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -15,20 +16,24 @@ function App() {
   const [username, setUsername] = useState("");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
   const profileRef = useRef();
 
   const searchUser = async () => {
     if (!username.trim()) return;
     try {
+      setLoading(true);
       setError("");
       const res = await axios.get(
-        `http://https://github-analytics-jb3h.onrender.com/api/user/${username}`
+        `http://localhost:5000/api/user/${username}`
       );
       setData(res.data);
     } catch {
       setError("User not found");
       setData(null);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -92,7 +97,9 @@ function App() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
-            <button onClick={searchUser}>Search</button>
+            <button onClick={searchUser} disabled={loading}>
+              {loading ? "Searching..." : "Search"}
+            </button>
           </div>
 
           {error && <p className="error">{error}</p>}
@@ -130,11 +137,7 @@ function App() {
               </button>
 
               <h3>Contribution Graph</h3>
-              <img
-                src={`https://ghchart.rshah.org/${data.user.login}`}
-                alt="contributions"
-                className="contribution"
-              />
+              <GitHubCalendar username={data.user.login} />
 
               {data.user.location && (
                 <>

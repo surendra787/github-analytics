@@ -13,9 +13,16 @@ app.use(express.json());
 /* ------------------------------
    MongoDB Connection
 --------------------------------*/
+let isDbConnected = false;
 mongoose.connect(process.env.MONGO_URI)
-.then(() => console.log("MongoDB Connected"))
-.catch(err => console.log("MongoDB Error:", err));
+.then(() => {
+  console.log("MongoDB Connected");
+  isDbConnected = true;
+})
+.catch(err => {
+  console.log("MongoDB Error:", err);
+  isDbConnected = false;
+});
 
 
 /* ------------------------------
@@ -30,6 +37,10 @@ app.get("/", (req, res) => {
    GitHub User Analytics Route
 --------------------------------*/
 app.get("/api/user/:username", async (req, res) => {
+
+  if (!isDbConnected) {
+    console.log("Database not connected, using GitHub API only.");
+  }
 
   try {
 
